@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}LuxStay | Guest Registration{% endblock %}
+
+{% block content %}
+<div class="form-container glass-card">
+    <div class="form-header">
+        <h2>Guest Registration</h2>
+        <p>Register your account details below to unlock seamless check-ins and boutique stays.</p>
+    </div>
+    
+    <form id="registration-form" onsubmit="handleCustomerRegistration(event)">
+        <div class="form-group" style="margin-bottom:1.2rem;">
+            <label for="reg-name"><i class="fa-solid fa-user"></i> Full Name</label>
+            <input type="text" id="reg-name" placeholder="John Doe" required>
+        </div>
+        <div class="form-group" style="margin-bottom:1.2rem;">
+            <label for="reg-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+            <input type="email" id="reg-email" placeholder="john.doe@gmail.com" required>
+        </div>
+        <div class="form-group" style="margin-bottom:1.2rem;">
+            <label for="reg-phone"><i class="fa-solid fa-phone"></i> Phone Number</label>
+            <input type="tel" id="reg-phone" placeholder="9876543210" pattern="[0-9]{10}" title="Enter a valid 10-digit mobile number" required>
+        </div>
+        <div class="form-group" style="margin-bottom:1.2rem;">
+            <label for="reg-city"><i class="fa-solid fa-city"></i> City</label>
+            <input type="text" id="reg-city" placeholder="Hyderabad" required>
+        </div>
+        <div class="form-group" style="margin-bottom:1.5rem;">
+            <label for="reg-address"><i class="fa-solid fa-address-card"></i> Full Address</label>
+            <textarea id="reg-address" rows="3" placeholder="Apartment/Suite, Street name, Block..." style="background:var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 0.9rem 1.1rem; color: var(--text-primary); font-size: 0.95rem; width:100%; resize: none; transition: var(--transition-smooth); font-family: inherit;" required></textarea>
+        </div>
+        
+        <button type="submit" class="submit-btn" id="reg-submit-btn"><i class="fa-solid fa-user-check"></i> Register Guest</button>
+    </form>
+    
+    <div style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem; color: var(--text-secondary);">
+        Already registered? <a href="{% url 'booking_page' %}" style="color: var(--gold-color); font-weight:700;">Book directly here</a>
+    </div>
+</div>
+
+<script>
+    async function handleCustomerRegistration(event) {
+        event.preventDefault();
+        
+        const full_name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const phone = document.getElementById('reg-phone').value.trim();
+        const city = document.getElementById('reg-city').value.trim();
+        const address = document.getElementById('reg-address').value.trim();
+        
+        // Front-end email structure validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            showToast('Please enter a valid email format.', 'error');
+            return;
+        }
+
+        // Phone number length check
+        if (phone.length !== 10 || isNaN(phone)) {
+            showToast('Phone number must contain exactly 10 digits.', 'error');
+            return;
+        }
+
+        const payload = {
+            full_name,
+            email,
+            phone,
+            city,
+            address
+        };
+        
+        try {
+            const btn = document.getElementById('reg-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Creating Account...';
+
+            const response = await fetch('/customers/add/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showToast(`Welcome, ${full_name}! Guest profile saved successfully.`, 'success');
+                
+                // Store registration values for autocomplete convenience
+                localStorage.setItem('active_customer_id', data.customer_id);
+                localStorage.setItem('active_customer_name', data.full_name);
+                localStorage.setItem('active_customer_email', data.email);
+                
+                // Clear fields
+                document.getElementById('registration-form').reset();
+                
+                // Navigate forward
+                setTimeout(() => {
+                    window.location.href = '/booking-page/';
+                }, 1500);
+            } else {
+                showToast(data.error || 'Registration failed.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-user-check"></i> Register Guest';
+            }
+        } catch (error) {
+            console.error('Registration processing error:', error);
+            showToast('Server connection timed out.', 'error');
+            document.getElementById('reg-submit-btn').disabled = false;
+        }
+    }
+</script>
+{% endblock %}

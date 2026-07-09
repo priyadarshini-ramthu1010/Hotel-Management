@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}LuxStay | Secure Checkout Gateway{% endblock %}
+
+{% block content %}
+<div class="form-container glass-card" style="max-width: 600px;">
+    <div class="form-header">
+        <h2>Secure checkout</h2>
+        <p>Complete the payment simulation below to finalize your booking</p>
+    </div>
+    
+    <!-- Invoice Summary Board -->
+    <div style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.2rem; margin-bottom: 2rem;">
+        <h4 style="margin-bottom:0.8rem; font-size:1.05rem; color:var(--gold-color);"><i class="fa-solid fa-receipt"></i> Billing Info</h4>
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; font-size:0.95rem;">
+            <span>Booking ID:</span>
+            <strong id="details-booking-id">#9001</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; font-size:0.95rem;">
+            <span>Guest Name:</span>
+            <strong id="details-customer-name">Rahul Sharma</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border-color); padding-top:0.8rem; margin-top:0.8rem; font-size:1.25rem; font-weight:700; color:var(--gold-color);">
+            <span>Payable Amount:</span>
+            <span id="details-amount">₹0</span>
+        </div>
+    </div>
+
+    <!-- Credit card layout visual -->
+    <div id="card-graphic-section" class="card-preview">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="card-chip"></div>
+            <span style="font-weight:800; font-size:0.95rem; font-style:italic; letter-spacing:0.5px; color:white;">LuxStay Platinum</span>
+        </div>
+        <div class="card-num" style="color:white;">•••• •••• •••• ••••</div>
+        <div class="card-holder-group" style="color:white;">
+            <div>
+                <div style="font-size:0.6rem; opacity:0.7;">Card Holder</div>
+                <div id="card-holder-name">Rahul Sharma</div>
+            </div>
+            <div>
+                <div style="font-size:0.6rem; opacity:0.7;">Expiry</div>
+                <div>12 / 29</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form checkout -->
+    <form id="payment-form" onsubmit="handlePaymentSubmit(event)">
+        <input type="hidden" id="pay-booking-id">
+        <input type="hidden" id="pay-customer">
+        <input type="hidden" id="pay-amount">
+
+        <div class="booking-form-grid" style="margin-bottom: 1.2rem;">
+            <!-- Method -->
+            <div class="form-group">
+                <label for="pay-method"><i class="fa-solid fa-wallet"></i> Method</label>
+                <select id="pay-method" required onchange="togglePaymentInputs()">
+                    <option value="UPI">UPI</option>
+                    <option value="Credit Card" selected>Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="Net Banking">Net Banking</option>
+                    <option value="Cash">Cash at Hotel</option>
+                </select>
+            </div>
+            
+            <!-- Status Simulator -->
+            <div class="form-group">
+                <label for="pay-status"><i class="fa-solid fa-sliders"></i> Simulation Status</label>
+                <select id="pay-status" required>
+                    <option value="Success" selected>Success (Confirm Booking)</option>
+                    <option value="Pending">Pending (Hold Booking)</option>
+                    <option value="Failed">Failed (Transaction Refused)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Dynamic Form Fields -->
+        <div id="extra-payment-fields" class="booking-form-grid" style="margin-bottom: 1.5rem;"></div>
+        
+        <button type="submit" class="submit-btn" id="pay-now-btn"><i class="fa-solid fa-lock"></i> Process Payment</button>
+    </form>
+</div>
+
+<!-- Script Binding -->
+<script src="{% static 'js/payment.js' %}"></script>
+{% endblock %}

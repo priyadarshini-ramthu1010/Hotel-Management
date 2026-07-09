@@ -1,0 +1,424 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}LuxStay | Experience Luxury Reimagined{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <h1>Find Your Next <span>Luxurious Stay</span></h1>
+    <p>Discover hand-picked boutique hotels, premium resorts, and curated chambers crafted for ultimate comfort.</p>
+    
+    <!-- Floating Search Widget -->
+    <div class="search-box glass-card">
+        <form class="search-form" onsubmit="handleHeroSearch(event)">
+            <div class="form-group">
+                <label for="hero-city"><i class="fa-solid fa-location-dot"></i> Destination</label>
+                <input type="text" id="hero-city" placeholder="Where are you going? (e.g. Bangalore)" required>
+            </div>
+            <div class="form-group">
+                <label for="hero-rating"><i class="fa-solid fa-star"></i> Min Rating</label>
+                <select id="hero-rating">
+                    <option value="">Any Rating</option>
+                    <option value="4.5">4.5+ ★ Exceptional</option>
+                    <option value="4.0">4.0+ ★ Excellent</option>
+                    <option value="3.5">3.5+ ★ Good</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="hero-guests"><i class="fa-solid fa-user-group"></i> Guests</label>
+                <select id="hero-guests">
+                    <option value="1">1 Guest</option>
+                    <option value="2" selected>2 Guests</option>
+                    <option value="3">3 Guests</option>
+                    <option value="4">4+ Guests</option>
+                </select>
+            </div>
+            <button type="submit" class="search-btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Search
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Special Offers Banner -->
+<section style="margin-top: 4rem;">
+    <div class="glass-card" style="padding: 2.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; background: linear-gradient(135deg, rgba(30, 58, 138, 0.4), rgba(212, 175, 55, 0.15)); border-color: rgba(212, 175, 55, 0.3);">
+        <div>
+            <span class="facility-tag" style="background:#d4af37; color:#0f172a; font-weight:700; margin-bottom:0.8rem; display:inline-block;">Summer Special</span>
+            <h2 style="font-size:1.8rem; font-weight:800; color:var(--text-primary); margin-bottom:0.4rem;">Get up to 25% off on Suite Bookings!</h2>
+            <p style="color:var(--text-secondary); max-width:600px;">Register an account today, and enjoy premium access, including airport lounges, spa credits, and flexible cancellations.</p>
+        </div>
+        <a href="{% url 'register_page' %}" class="nav-cta" style="padding: 0.8rem 1.8rem !important; font-size:1.05rem;"><i class="fa-solid fa-user-plus"></i> Claim Offer</a>
+    </div>
+</section>
+
+<!-- Featured Accommodations Section -->
+<section style="margin-top: 5rem;">
+    <div class="section-header">
+        <div>
+            <h2>Featured Stays</h2>
+            <p>Explore some of our most highly recommended escapes</p>
+        </div>
+        <a href="{% url 'hotels_page' %}" style="color: var(--gold-color); font-weight: 700; display: flex; align-items: center; gap: 0.4rem;">
+            View All Hotels <i class="fa-solid fa-arrow-right-long"></i>
+        </a>
+    </div>
+    
+    <div class="grid-layout" id="home-featured-hotels">
+        <!-- Loaded via Fetch API -->
+        <div class="glass-card skeleton-shimmer" style="height: 350px;"></div>
+        <div class="glass-card skeleton-shimmer" style="height: 350px;"></div>
+        <div class="glass-card skeleton-shimmer" style="height: 350px;"></div>
+    </div>
+</section>
+
+<!-- Wishlist / Favorites Section (Dynamic Local Storage) -->
+<section id="wishlist-section" style="margin-top: 5rem; display:none;">
+    <div class="section-header">
+        <div>
+            <h2>Your Favorites Wishlist</h2>
+            <p>Quickly access and book hotels you have bookmarked</p>
+        </div>
+    </div>
+    <div class="grid-layout" id="home-wishlist-grid"></div>
+</section>
+
+<!-- Recently Viewed Section -->
+<section id="viewed-section" style="margin-top: 5rem; display:none;">
+    <div class="section-header">
+        <div>
+            <h2>Recently Viewed Hotels</h2>
+            <p>Based on your browsing activity</p>
+        </div>
+    </div>
+    <div class="grid-layout" id="home-viewed-grid"></div>
+</section>
+
+<!-- Popular Destinations -->
+<section style="margin-top: 5rem;">
+    <div class="section-header">
+        <div>
+            <h2>Popular Destinations</h2>
+            <p>Travelers' choice for top cities this season</p>
+        </div>
+    </div>
+    
+    <div class="grid-layout">
+        <div class="glass-card hotel-card" style="cursor:pointer;" onclick="searchByDestination('Bangalore')">
+            <div class="card-img-placeholder" style="height:150px; background:linear-gradient(135deg, rgba(30, 58, 138, 0.3), rgba(0,0,0,0.5));">
+                <h3 style="font-size:1.8rem; font-weight:800; color:white; text-shadow:0 2px 4px rgba(0,0,0,0.6);">Bangalore</h3>
+            </div>
+        </div>
+        <div class="glass-card hotel-card" style="cursor:pointer;" onclick="searchByDestination('Hyderabad')">
+            <div class="card-img-placeholder" style="height:150px; background:linear-gradient(135deg, rgba(13, 148, 136, 0.3), rgba(0,0,0,0.5));">
+                <h3 style="font-size:1.8rem; font-weight:800; color:white; text-shadow:0 2px 4px rgba(0,0,0,0.6);">Hyderabad</h3>
+            </div>
+        </div>
+        <div class="glass-card hotel-card" style="cursor:pointer;" onclick="searchByDestination('Mumbai')">
+            <div class="card-img-placeholder" style="height:150px; background:linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(0,0,0,0.5));">
+                <h3 style="font-size:1.8rem; font-weight:800; color:white; text-shadow:0 2px 4px rgba(0,0,0,0.6);">Mumbai</h3>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us Section -->
+<section style="margin-top: 5rem; text-align: center;">
+    <h2 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 3.5rem;">Why Book With LuxStay?</h2>
+    <div class="grid-layout">
+        <div class="glass-card" style="padding: 2.5rem;">
+            <div style="font-size:2.2rem; color:var(--gold-color); margin-bottom:1rem;"><i class="fa-solid fa-shield-halved"></i></div>
+            <h3 style="font-size:1.3rem; font-weight:700; margin-bottom:0.6rem;">Best Price Guarantee</h3>
+            <p style="color:var(--text-secondary); font-size:0.95rem;">Find any room cheaper and we'll match it plus award you 1,000 reservation credits.</p>
+        </div>
+        <div class="glass-card" style="padding: 2.5rem;">
+            <div style="font-size:2.2rem; color:var(--gold-color); margin-bottom:1rem;"><i class="fa-solid fa-headset"></i></div>
+            <h3 style="font-size:1.3rem; font-weight:700; margin-bottom:0.6rem;">24/7 Concierge Service</h3>
+            <p style="color:var(--text-secondary); font-size:0.95rem;">Our hospitality crew is on standby to assist with customized itineraries and transfers.</p>
+        </div>
+        <div class="glass-card" style="padding: 2.5rem;">
+            <div style="font-size:2.2rem; color:var(--gold-color); margin-bottom:1rem;"><i class="fa-solid fa-face-smile"></i></div>
+            <h3 style="font-size:1.3rem; font-weight:700; margin-bottom:0.6rem;">Verified Guest Reviews</h3>
+            <p style="color:var(--text-secondary); font-size:0.95rem;">100% of reviews are from verified check-ins to ensure honest ratings.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Carousel Panel -->
+<section style="margin-top: 5rem;">
+    <div class="section-header">
+        <div>
+            <h2>What Our Clients Say</h2>
+            <p>Real experiences from our recent hotel guests</p>
+        </div>
+    </div>
+    <div class="grid-layout">
+        <div class="glass-card" style="padding: 2rem; position:relative;">
+            <div style="position:absolute; top: 1.5rem; right: 2rem; color:rgba(212,175,55,0.15); font-size:4rem;"><i class="fa-solid fa-quote-right"></i></div>
+            <div style="color:var(--gold-color); margin-bottom:1rem;">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p style="font-style:italic; margin-bottom:1.5rem; color:var(--text-primary); font-size:0.95rem;">"The booking was extremely quick. The transaction checkout redirected me directly to the invoice, and I could print my receipt immediately. Exceptional UI design!"</p>
+            <strong>Rahul Sharma</strong> <span style="font-size:0.8rem; color:var(--text-secondary);">— Hyderabad</span>
+        </div>
+        <div class="glass-card" style="padding: 2rem; position:relative;">
+            <div style="position:absolute; top: 1.5rem; right: 2rem; color:rgba(212,175,55,0.15); font-size:4rem;"><i class="fa-solid fa-quote-right"></i></div>
+            <div style="color:var(--gold-color); margin-bottom:1rem;">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+            </div>
+            <p style="font-style:italic; margin-bottom:1.5rem; color:var(--text-primary); font-size:0.95rem;">"I loved the dark mode interface. Filtering rooms by price and capacities worked beautifully. I will definitely book my next stay using LuxStay."</p>
+            <strong>Priya Patel</strong> <span style="font-size:0.8rem; color:var(--text-secondary);">— Bangalore</span>
+        </div>
+    </div>
+</section>
+
+<!-- Accordion FAQs Section -->
+<section class="faq-section">
+    <h2 style="font-size: 2rem; font-weight: 800; text-align:center; margin-bottom:2.5rem;">Frequently Asked Questions</h2>
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">How does room booking confirmation work? <i class="fa-solid fa-plus"></i></div>
+        <div class="faq-answer">Once you click 'Book Now' and complete the reservation details, a booking is created in 'Pending' status. After completing simulated card/UPI payment, it dynamically switches to 'Confirmed'.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">What databases are used under the hood? <i class="fa-solid fa-plus"></i></div>
+        <div class="faq-answer">LuxStay is configured to connect to MongoDB Atlas clusters using the PyMongo python driver. It has an auto-fallback to a local JSON file if connection setup isn't done.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-question">How can I print or export my booking receipt? <i class="fa-solid fa-plus"></i></div>
+        <div class="faq-answer">Upon successful payments, an invoice receipt is loaded. You can click 'Print' to call print commands or click 'Download PDF' to save a copy directly in your browser.</div>
+    </div>
+</section>
+
+<!-- Newsletter Section -->
+<section style="margin-top: 5rem; text-align: center;">
+    <div class="glass-card" style="padding:3.5rem 2rem; max-width:700px; margin:0 auto;">
+        <h2 style="font-size:1.8rem; font-weight:800; margin-bottom:0.5rem;">Subscribe to Our Newsletter</h2>
+        <p style="color:var(--text-secondary); margin-bottom:2rem; font-size:0.95rem;">Sign up to get the latest luxury resort discount promotions and travel tips directly in your inbox.</p>
+        <form onsubmit="handleNewsletter(event)" style="display:flex; justify-content:center; gap:0.8rem; flex-wrap:wrap; max-width:500px; margin:0 auto;">
+            <input type="email" placeholder="Enter your email address" required style="background:var(--input-bg); border:1px solid var(--border-color); border-radius:8px; padding:0.8rem 1.2rem; color:var(--text-primary); flex:1; min-width:260px;">
+            <button type="submit" class="submit-btn" style="width:auto; margin:0; padding:0.8rem 1.8rem;">Subscribe</button>
+        </form>
+    </div>
+</section>
+
+<!-- Contact Form and Details Section -->
+<section style="margin-top: 5rem;" id="contact-panel">
+    <div class="section-header">
+        <div>
+            <h2>Contact Us</h2>
+            <p>Get in touch with our customer service desk</p>
+        </div>
+    </div>
+    <div class="grid-layout">
+        <!-- Contact details -->
+        <div class="glass-card" style="padding: 2rem; display:flex; flex-direction:column; gap:1.5rem;">
+            <div>
+                <h4 style="font-size:1.15rem; font-weight:700; color:var(--gold-color); margin-bottom:0.4rem;">Office HQ</h4>
+                <p style="color:var(--text-secondary); font-size:0.95rem;">12 Glassmorphism Tower, Ring Road Phase 2, Bangalore, India</p>
+            </div>
+            <div>
+                <h4 style="font-size:1.15rem; font-weight:700; color:var(--gold-color); margin-bottom:0.4rem;">Support Helpline</h4>
+                <p style="color:var(--text-secondary); font-size:0.95rem;"><i class="fa-solid fa-phone"></i> +91 80 4390 1000<br><i class="fa-solid fa-envelope"></i> helpdesk@luxstay.com</p>
+            </div>
+            <!-- Google maps iframe placeholder -->
+            <div style="border-radius:12px; overflow:hidden; border:1px solid var(--border-color); height:150px;">
+                <div style="background:#e2e8f0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#333; font-weight:600; font-size:0.8rem;">[ Simulated Google Maps Embed ]</div>
+            </div>
+        </div>
+        
+        <!-- Quick Email Form -->
+        <div class="glass-card" style="padding: 2rem;">
+            <h4 style="font-size:1.2rem; font-weight:700; margin-bottom:1.2rem;"><i class="fa-solid fa-envelope-open-text"></i> Drop a Message</h4>
+            <form onsubmit="handleContact(event)">
+                <div class="form-group" style="margin-bottom:1rem;">
+                    <label style="font-size:0.75rem;">Your Name</label>
+                    <input type="text" placeholder="John Doe" required>
+                </div>
+                <div class="form-group" style="margin-bottom:1rem;">
+                    <label style="font-size:0.75rem;">Subject</label>
+                    <input type="text" placeholder="Reservation question" required>
+                </div>
+                <div class="form-group" style="margin-bottom:1rem;">
+                    <label style="font-size:0.75rem;">Message details</label>
+                    <textarea placeholder="Type your query..." rows="3" required style="background:var(--input-bg); border:1px solid var(--border-color); border-radius:10px; padding:0.8rem 1rem; color:var(--text-primary); font-size:0.95rem; font-family:inherit; resize:none;"></textarea>
+                </div>
+                <button type="submit" class="submit-btn" style="margin:0;"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+    async function loadFeaturedEscapes() {
+        try {
+            const res = await fetch('/hotels/');
+            if (!res.ok) throw new Error('API error');
+            const hotels = await res.json();
+            
+            const grid = document.getElementById('home-featured-hotels');
+            if (hotels.length === 0) {
+                grid.innerHTML = `
+                    <div class="glass-card" style="padding: 3rem; text-align: center; grid-column: span 3; width: 100%;">
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">No hotels in database logs.</p>
+                        <a href="{% url 'admin_dashboard' %}" class="card-btn">Add Hotels</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Render top 3 hotels
+            const topStays = hotels.sort((a,b) => b.rating - a.rating).slice(0, 3);
+            grid.innerHTML = '';
+            
+            const wishlist = getWishlist();
+            
+            topStays.forEach(hotel => {
+                const isWishlisted = wishlist.includes(hotel.hotel_name) ? 'active' : '';
+                grid.innerHTML += `
+                    <div class="glass-card hotel-card fade-in">
+                        <div class="card-img-placeholder">
+                            ${hotel.city} Luxury
+                            <button class="wishlist-heart-btn ${isWishlisted}" onclick="handleHomeWishlist(event, '${hotel.hotel_name}')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            </button>
+                            <div class="rating-badge">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                ${hotel.rating}
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <h3 class="card-title">${hotel.hotel_name}</h3>
+                            <div class="card-location">
+                                <i class="fa-solid fa-location-dot"></i> ${hotel.location}, ${hotel.city}
+                            </div>
+                            <div class="card-details" style="margin-top:auto;">
+                                <div style="font-size:0.8rem; color:var(--text-secondary);">ID: ${hotel.hotel_id}</div>
+                                <button class="card-btn" onclick="goToRooms('${hotel.hotel_name}')">Book Stay</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            loadLocalActivity(hotels);
+        } catch (e) {
+            console.error(e);
+            document.getElementById('home-featured-hotels').innerHTML = `
+                <div class="glass-card" style="padding: 2rem; text-align: center; grid-column: span 3; border-color: #ef4444; width:100%;">
+                    <p style="color:#ef4444;">Failed to fetch database stays. Ensure Backend is running.</p>
+                </div>
+            `;
+        }
+    }
+
+    function handleHomeWishlist(event, hotelName) {
+        event.stopPropagation();
+        toggleWishlist(hotelName);
+        loadFeaturedEscapes(); // redraw lists to update buttons
+    }
+
+    function loadLocalActivity(allHotelsList) {
+        // 1. Render wishlist favorites
+        const wishlist = getWishlist();
+        const wishlistSec = document.getElementById('wishlist-section');
+        const wishlistGrid = document.getElementById('home-wishlist-grid');
+        
+        if (wishlist.length > 0 && wishlistGrid) {
+            wishlistSec.style.display = 'block';
+            wishlistGrid.innerHTML = '';
+            
+            const matchedHotels = allHotelsList.filter(h => wishlist.includes(h.hotel_name));
+            if (matchedHotels.length === 0) {
+                wishlistSec.style.display = 'none';
+            }
+            
+            matchedHotels.forEach(hotel => {
+                wishlistGrid.innerHTML += `
+                    <div class="glass-card hotel-card fade-in">
+                        <div class="card-img-placeholder">
+                            ${hotel.city} Favorite
+                            <button class="wishlist-heart-btn active" onclick="handleHomeWishlist(event, '${hotel.hotel_name}')">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            </button>
+                        </div>
+                        <div class="card-content">
+                            <h3 class="card-title">${hotel.hotel_name}</h3>
+                            <button class="submit-btn" style="margin-top:auto;" onclick="goToRooms('${hotel.hotel_name}')">Book Now</button>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            if (wishlistSec) wishlistSec.style.display = 'none';
+        }
+
+        // 2. Render recently viewed
+        const viewed = JSON.parse(localStorage.getItem('recently_viewed') || '[]');
+        const viewedSec = document.getElementById('viewed-section');
+        const viewedGrid = document.getElementById('home-viewed-grid');
+        
+        if (viewed.length > 0 && viewedGrid) {
+            viewedSec.style.display = 'block';
+            viewedGrid.innerHTML = '';
+            
+            const matchedViewed = allHotelsList.filter(h => viewed.includes(h.hotel_name));
+            if (matchedViewed.length === 0) {
+                viewedSec.style.display = 'none';
+            }
+            
+            matchedViewed.forEach(hotel => {
+                viewedGrid.innerHTML += `
+                    <div class="glass-card hotel-card fade-in">
+                        <div class="card-img-placeholder">${hotel.city} Stay</div>
+                        <div class="card-content">
+                            <h3 class="card-title">${hotel.hotel_name}</h3>
+                            <button class="card-btn" style="margin-top:auto; width:100%;" onclick="goToRooms('${hotel.hotel_name}')">View Rooms Again</button>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            if (viewedSec) viewedSec.style.display = 'none';
+        }
+    }
+
+    function toggleFaq(item) {
+        item.classList.toggle('active');
+        const icon = item.querySelector('.faq-question i');
+        if (item.classList.contains('active')) {
+            icon.className = 'fa-solid fa-minus';
+        } else {
+            icon.className = 'fa-solid fa-plus';
+        }
+    }
+
+    function handleHeroSearch(event) {
+        event.preventDefault();
+        const city = document.getElementById('hero-city').value.trim();
+        const rating = document.getElementById('hero-rating').value;
+        window.location.href = `/hotels-page/?city=${encodeURIComponent(city)}&rating=${rating}`;
+    }
+
+    function searchByDestination(city) {
+        window.location.href = `/hotels-page/?city=${encodeURIComponent(city)}`;
+    }
+
+    function goToRooms(hotelName) {
+        window.location.href = `/rooms-page/?hotel=${encodeURIComponent(hotelName)}`;
+    }
+
+    function handleNewsletter(event) {
+        event.preventDefault();
+        showToast('Subscribed to LuxStay Newsletter successfully!', 'success');
+        event.target.reset();
+    }
+
+    function handleContact(event) {
+        event.preventDefault();
+        showToast('Message sent! Our support team will get back to you shortly.', 'success');
+        event.target.reset();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFeaturedEscapes);
+</script>
+{% endblock %}

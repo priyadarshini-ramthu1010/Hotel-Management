@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}LuxStay | Discover Premium Stays{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2 style="font-size:2.2rem; font-weight:800;">Find Your Next Escape</h2>
+        <p>Browse through our verified portfolio of luxury hotels and resorts</p>
+    </div>
+</div>
+
+<!-- Searching & Filtering Controls Widget -->
+<div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+    <div style="display: grid; grid-template-columns: 1.5fr 1.5fr 1fr 1fr auto; gap: 1rem; align-items: flex-end; flex-wrap:wrap;">
+        <div class="form-group">
+            <label for="filter-name"><i class="fa-solid fa-hotel"></i> Hotel Name</label>
+            <input type="text" id="filter-name" placeholder="Search by name..." oninput="filterHotels()">
+        </div>
+        <div class="form-group">
+            <label for="filter-city"><i class="fa-solid fa-location-dot"></i> City Destination</label>
+            <input type="text" id="filter-city" placeholder="e.g. Bangalore, Mumbai..." oninput="filterHotels()">
+        </div>
+        <div class="form-group">
+            <label for="filter-rating"><i class="fa-solid fa-star"></i> Min Rating</label>
+            <select id="filter-rating" onchange="filterHotels()">
+                <option value="">Any Rating</option>
+                <option value="4.5">4.5+ ★ Exceptional</option>
+                <option value="4.0">4.0+ ★ Excellent</option>
+                <option value="3.5">3.5+ ★ Very Good</option>
+                <option value="3.0">3.0+ ★ Good</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="sort-price"><i class="fa-solid fa-sort-amount-down"></i> Sort Price</label>
+            <select id="sort-price" onchange="filterHotels()">
+                <option value="">No Sorting</option>
+                <option value="low-high">Price: Low to High</option>
+                <option value="high-low">Price: High to Low</option>
+            </select>
+        </div>
+        <button class="search-btn" onclick="clearFilters()" style="background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.3); color:var(--text-primary); box-shadow:none;">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+        </button>
+    </div>
+</div>
+
+<!-- Hotels grid -->
+<div class="grid-layout" id="hotels-grid">
+    <div class="glass-card skeleton-shimmer" style="height: 350px;"></div>
+    <div class="glass-card skeleton-shimmer" style="height: 350px;"></div>
+    <div class="glass-card skeleton-shimmer" style="height: 350px;"></div>
+</div>
+
+<!-- Script Binding -->
+<script src="{% static 'js/hotels.js' %}"></script>
+{% endblock %}

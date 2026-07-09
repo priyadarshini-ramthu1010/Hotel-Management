@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}LuxStay | Discover Rooms{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2 style="font-size:2.2rem; font-weight:800;" id="page-title">Explore Available Rooms</h2>
+        <p>Choose from an array of hand-picked luxury suites and executive chambers</p>
+    </div>
+</div>
+
+<!-- Interactive Filtering Panel -->
+<div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem;">
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 1.2fr; gap: 1rem; align-items: flex-end; flex-wrap:wrap;">
+        <div class="form-group">
+            <label for="filter-hotel"><i class="fa-solid fa-hotel"></i> Hotel Name</label>
+            <input type="text" id="filter-hotel" placeholder="Search hotel stays..." oninput="filterRooms()">
+        </div>
+        <div class="form-group">
+            <label for="filter-type"><i class="fa-solid fa-hotel"></i> Room Type</label>
+            <select id="filter-type" onchange="filterRooms()">
+                <option value="">Any Type</option>
+                <option value="Deluxe">Deluxe</option>
+                <option value="Suite">Suite</option>
+                <option value="Standard">Standard</option>
+                <option value="Executive">Executive</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="filter-capacity"><i class="fa-solid fa-user-group"></i> Capacity</label>
+            <select id="filter-capacity" onchange="filterRooms()">
+                <option value="">Any Capacity</option>
+                <option value="1">1 Guest</option>
+                <option value="2">2+ Guests</option>
+                <option value="3">3+ Guests</option>
+                <option value="4">4+ Guests</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="filter-status"><i class="fa-solid fa-circle-info"></i> Availability</label>
+            <select id="filter-status" onchange="filterRooms()">
+                <option value="">All Rooms</option>
+                <option value="Available" selected>Available Only</option>
+                <option value="Booked">Booked Only</option>
+            </select>
+        </div>
+        <!-- Price Slider Widget -->
+        <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label style="font-size:0.78rem;"><i class="fa-solid fa-dollar-sign"></i> Max Price</label>
+                <span id="price-range-val" style="font-size:0.8rem; font-weight:700; color:var(--gold-color);">₹15,000</span>
+            </div>
+            <input type="range" id="filter-price-max" min="1000" max="15000" step="500" value="15000" oninput="filterRooms()" style="accent-color:var(--gold-color); height:6px;">
+        </div>
+    </div>
+</div>
+
+<!-- Rooms catalog grid -->
+<div class="grid-layout" id="rooms-grid">
+    <div class="glass-card skeleton-shimmer" style="height: 320px;"></div>
+    <div class="glass-card skeleton-shimmer" style="height: 320px;"></div>
+    <div class="glass-card skeleton-shimmer" style="height: 320px;"></div>
+</div>
+
+<!-- Script Binding -->
+<script src="{% static 'js/rooms.js' %}"></script>
+{% endblock %}

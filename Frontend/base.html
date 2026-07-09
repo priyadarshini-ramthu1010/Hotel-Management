@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LuxStay - World-class Premium Hotel Booking Management System. Find your perfect stay.">
+    <title>{% block title %}LuxStay | Premium Luxury Escapes{% endblock %}</title>
+    <!-- Google Fonts Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Core CSS Sheets -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+</head>
+<body>
+
+    <!-- Header Sticky Navigation -->
+    <header>
+        <nav class="navbar">
+            <a href="{% url 'home_page' %}" class="logo">
+                <i class="fa-solid fa-hotel"></i> LuxStay
+            </a>
+            <ul class="nav-links">
+                <li><a href="{% url 'home_page' %}" id="nav-home"><i class="fa-solid fa-house"></i> Home</a></li>
+                <li><a href="{% url 'hotels_page' %}" id="nav-hotels"><i class="fa-solid fa-bed"></i> Hotels</a></li>
+                <li><a href="{% url 'rooms_page' %}" id="nav-rooms"><i class="fa-solid fa-key"></i> Rooms</a></li>
+                <li><a href="{% url 'register_page' %}" id="nav-register"><i class="fa-solid fa-user-plus"></i> Register</a></li>
+                <li><a href="{% url 'booking_page' %}" id="nav-booking"><i class="fa-solid fa-calendar-check"></i> Book Room</a></li>
+                <li><a href="{% url 'payment_page' %}" id="nav-payment"><i class="fa-solid fa-credit-card"></i> Payments</a></li>
+                <!-- Theme toggle switcher -->
+                <li>
+                    <button class="theme-switch" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Theme">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+                <li><a href="{% url 'admin_dashboard' %}" class="nav-cta" id="nav-admin"><i class="fa-solid fa-gauge"></i> Admin Dashboard</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Dynamic Content Panel -->
+    <main class="slide-up">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Back to top floating button -->
+    <button class="back-to-top" id="back-to-top-btn" aria-label="Back to Top">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 LuxStay Booking System. Designed for premium travel experiences. Serving real-time MongoDB Atlas API clusters. <a href="{% url 'admin_dashboard' %}">Admin Login</a></p>
+    </footer>
+
+    <!-- Toast Notifications Alerts Container -->
+    <div id="toast-container"></div>
+
+    <!-- Core Scripts -->
+    <script src="{% static 'js/script.js' %}"></script>
+    <script>
+        // Set Active Nav Items
+        document.addEventListener('DOMContentLoaded', () => {
+            const path = window.location.pathname;
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            if (path === '/') {
+                document.getElementById('nav-home')?.classList.add('active');
+            } else if (path.includes('hotels-page')) {
+                document.getElementById('nav-hotels')?.classList.add('active');
+            } else if (path.includes('rooms-page')) {
+                document.getElementById('nav-rooms')?.classList.add('active');
+            } else if (path.includes('register-page')) {
+                document.getElementById('nav-register')?.classList.add('active');
+            } else if (path.includes('booking-page')) {
+                document.getElementById('nav-booking')?.classList.add('active');
+            } else if (path.includes('payment-page')) {
+                document.getElementById('nav-payment')?.classList.add('active');
+            } else if (path.includes('admin-dashboard')) {
+                document.getElementById('nav-admin')?.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

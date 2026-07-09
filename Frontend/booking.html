@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}LuxStay | Finalize Reservation{% endblock %}
+
+{% block content %}
+<div class="form-container glass-card" style="max-width: 650px;">
+    <div class="form-header">
+        <h2>Book a Chamber</h2>
+        <p>Complete the form below to lock your reservation details</p>
+    </div>
+    
+    <form id="booking-form" onsubmit="handleBooking(event)">
+        <div class="booking-form-grid">
+            <!-- Customer select -->
+            <div class="form-group form-full-width">
+                <label for="book-customer"><i class="fa-solid fa-circle-user"></i> Registered Guest</label>
+                <select id="book-customer" required>
+                    <option value="">-- Select Guest Profile --</option>
+                </select>
+                <div style="font-size:0.8rem; margin-top:0.4rem; text-align:right;">
+                    Not registered? <a href="{% url 'register_page' %}" style="color:var(--gold-color); font-weight:700;">Create Guest Profile</a>
+                </div>
+            </div>
+            
+            <!-- Hotel Name select -->
+            <div class="form-group">
+                <label for="book-hotel"><i class="fa-solid fa-hotel"></i> Hotel</label>
+                <select id="book-hotel" required onchange="loadRoomsForHotel()">
+                    <option value="">-- Select Hotel Stays --</option>
+                </select>
+            </div>
+            
+            <!-- Room Number select -->
+            <div class="form-group">
+                <label for="book-room"><i class="fa-solid fa-key"></i> Room Number</label>
+                <select id="book-room" required onchange="updateRoomPrice()">
+                    <option value="">-- Select Room No. --</option>
+                </select>
+            </div>
+            
+            <!-- Check In Date -->
+            <div class="form-group">
+                <label for="book-check-in"><i class="fa-solid fa-calendar-days"></i> Check-In Date</label>
+                <input type="date" id="book-check-in" required onchange="calculateTotalAmount()">
+            </div>
+            
+            <!-- Check Out Date -->
+            <div class="form-group">
+                <label for="book-check-out"><i class="fa-solid fa-calendar-xmark"></i> Check-Out Date</label>
+                <input type="date" id="book-check-out" required onchange="calculateTotalAmount()">
+            </div>
+
+            <!-- Number of Guests -->
+            <div class="form-group form-full-width">
+                <label for="book-guests"><i class="fa-solid fa-users"></i> Number of Guests</label>
+                <input type="number" id="book-guests" min="1" max="6" value="2" required style="width:100%;">
+            </div>
+        </div>
+
+        <!-- Live Price Calculation Panel -->
+        <div class="booking-summary-card">
+            <h4 style="margin-bottom:0.8rem; font-size:1.05rem; border-bottom: 1px solid var(--border-color); padding-bottom:0.4rem; color:var(--gold-color);"><i class="fa-solid fa-file-invoice-dollar"></i> Reservation Bill</h4>
+            <div class="booking-summary-row">
+                <span>Base Room Charge</span>
+                <span id="summary-room-price">₹0 / night</span>
+            </div>
+            <div class="booking-summary-row">
+                <span>Duration</span>
+                <span id="summary-nights">0 nights</span>
+            </div>
+            <div class="booking-summary-row">
+                <span>Taxes & GST (12%)</span>
+                <span id="summary-tax">₹0</span>
+            </div>
+            <div class="booking-summary-row total">
+                <span>Grand Total</span>
+                <span id="summary-total">₹0</span>
+            </div>
+        </div>
+        
+        <button type="submit" class="submit-btn" id="confirm-booking-btn"><i class="fa-solid fa-check"></i> Book Room</button>
+    </form>
+</div>
+
+<!-- Script Binding -->
+<script src="{% static 'js/booking.js' %}"></script>
+{% endblock %}

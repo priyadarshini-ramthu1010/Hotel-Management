@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}LuxStay | Administrative Console{% endblock %}
+
+{% block content %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="section-header">
+    <div>
+        <h2 style="font-size:2.2rem; font-weight:800;"><i class="fa-solid fa-gauge-high"></i> Admin Dashboard</h2>
+        <p>Real-time analytics, pricing matrices, inventory logs, and system metrics</p>
+    </div>
+</div>
+
+<!-- Quick Analytics KPI Cards -->
+<div class="admin-stats">
+    <div class="glass-card stat-card">
+        <div class="stat-label"><i class="fa-solid fa-hotel" style="color:var(--gold-color);"></i> Total Hotels</div>
+        <div class="stat-value" id="stat-hotels">0</div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-label"><i class="fa-solid fa-door-open" style="color:var(--gold-color);"></i> Available Rooms</div>
+        <div class="stat-value" id="stat-rooms">0</div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-label"><i class="fa-solid fa-users-viewfinder" style="color:var(--gold-color);"></i> Active Guests</div>
+        <div class="stat-value" id="stat-customers">0</div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-label"><i class="fa-solid fa-file-invoice" style="color:var(--gold-color);"></i> Bookings Made</div>
+        <div class="stat-value" id="stat-bookings">0</div>
+    </div>
+    <div class="glass-card stat-card">
+        <div class="stat-label"><i class="fa-solid fa-money-bill-trend-up" style="color:#0d9488;"></i> Revenue</div>
+        <div class="stat-value" id="stat-revenue">₹0</div>
+    </div>
+</div>
+
+<!-- Analytics Charts Grids -->
+<div class="grid-layout" style="margin-bottom: 3rem;">
+    <!-- Monthly Revenue Line Chart -->
+    <div class="glass-card" style="padding:1.5rem; grid-column: span 2;">
+        <h4 style="font-size:1rem; font-weight:700; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.5rem;"><i class="fa-solid fa-chart-line"></i> Revenue Trends (Monthly)</h4>
+        <div style="height:250px; position:relative;">
+            <canvas id="chart-revenue"></canvas>
+        </div>
+    </div>
+    <!-- Booking Status Bar Chart -->
+    <div class="glass-card" style="padding:1.5rem;">
+        <h4 style="font-size:1rem; font-weight:700; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.5rem;"><i class="fa-solid fa-chart-bar"></i> Booking Status Distribution</h4>
+        <div style="height:250px; position:relative;">
+            <canvas id="chart-bookings"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="grid-layout" style="margin-bottom: 3rem;">
+    <!-- Occupancy rate Doughnut Chart -->
+    <div class="glass-card" style="padding:1.5rem;">
+        <h4 style="font-size:1rem; font-weight:700; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.5rem;"><i class="fa-solid fa-circle-half-stroke"></i> Occupancy Ratio</h4>
+        <div style="height:250px; position:relative; display:flex; justify-content:center;">
+            <canvas id="chart-occupancy" style="max-width:200px; max-height:200px;"></canvas>
+        </div>
+    </div>
+    <!-- Room Type Pie Chart -->
+    <div class="glass-card" style="padding:1.5rem; grid-column: span 2;">
+        <h4 style="font-size:1rem; font-weight:700; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.5rem;"><i class="fa-solid fa-chart-pie"></i> Inventory Share by Category</h4>
+        <div style="height:250px; position:relative; display:flex; justify-content:center;">
+            <canvas id="chart-availability" style="max-width:200px; max-height:200px;"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Layout Administration grid -->
+<div class="admin-container">
+    <!-- Sidebar selections -->
+    <div class="admin-sidebar">
+        <div class="admin-nav-item active" onclick="switchSection('hotels')" id="btn-sec-hotels">
+            <i class="fa-solid fa-hotel"></i> Hotels List
+        </div>
+        <div class="admin-nav-item" onclick="switchSection('rooms')" id="btn-sec-rooms">
+            <i class="fa-solid fa-door-closed"></i> Room Allocation
+        </div>
+        <div class="admin-nav-item" onclick="switchSection('customers')" id="btn-sec-customers">
+            <i class="fa-solid fa-users"></i> Guests Registry
+        </div>
+        <div class="admin-nav-item" onclick="switchSection('bookings')" id="btn-sec-bookings">
+            <i class="fa-solid fa-book-bookmark"></i> Bookings Ledger
+        </div>
+        <div class="admin-nav-item" onclick="switchSection('payments')" id="btn-sec-payments">
+            <i class="fa-solid fa-file-invoice-dollar"></i> Payment Logs
+        </div>
+    </div>
+
+    <!-- Collection Table Section -->
+    <div class="glass-card" style="padding: 2rem;">
+        
+        <!-- SECTION: HOTELS -->
+        <div id="sec-hotels" class="admin-section">
+            <div class="admin-panel-header">
+                <h3><i class="fa-solid fa-hotel"></i> Hotel Inventory</h3>
+                <button class="search-btn" style="height:auto; padding: 0.6rem 1.2rem; font-size:0.85rem;" onclick="openAddModal('hotels')"><i class="fa-solid fa-plus"></i> Add Hotel</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Hotel ID</th>
+                            <th>Name</th>
+                            <th>Location</th>
+                            <th>City</th>
+                            <th>Rating</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body-hotels"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION: ROOMS -->
+        <div id="sec-rooms" class="admin-section" style="display:none;">
+            <div class="admin-panel-header">
+                <h3><i class="fa-solid fa-door-closed"></i> Room Allocation</h3>
+                <button class="search-btn" style="height:auto; padding: 0.6rem 1.2rem; font-size:0.85rem;" onclick="openAddModal('rooms')"><i class="fa-solid fa-plus"></i> Add Room</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Room ID</th>
+                            <th>Hotel Name</th>
+                            <th>Room No.</th>
+                            <th>Type</th>
+                            <th>Price (₹)</th>
+                            <th>Capacity</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body-rooms"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION: CUSTOMERS -->
+        <div id="sec-customers" class="admin-section" style="display:none;">
+            <div class="admin-panel-header">
+                <h3><i class="fa-solid fa-users"></i> Guests Registry</h3>
+                <button class="search-btn" style="height:auto; padding: 0.6rem 1.2rem; font-size:0.85rem;" onclick="openAddModal('customers')"><i class="fa-solid fa-plus"></i> Register Guest</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body-customers"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION: BOOKINGS -->
+        <div id="sec-bookings" class="admin-section" style="display:none;">
+            <div class="admin-panel-header">
+                <h3><i class="fa-solid fa-book-bookmark"></i> Bookings Ledger</h3>
+                <button class="search-btn" style="height:auto; padding: 0.6rem 1.2rem; font-size:0.85rem;" onclick="openAddModal('bookings')"><i class="fa-solid fa-plus"></i> Add Booking</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Hotel</th>
+                            <th>Room</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Total (₹)</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body-bookings"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION: PAYMENTS -->
+        <div id="sec-payments" class="admin-section" style="display:none;">
+            <div class="admin-panel-header">
+                <h3><i class="fa-solid fa-file-invoice-dollar"></i> Payment Logs</h3>
+                <button class="search-btn" style="height:auto; padding: 0.6rem 1.2rem; font-size:0.85rem;" onclick="openAddModal('payments')"><i class="fa-solid fa-plus"></i> Add Payment</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Amount (₹)</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body-payments"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ==========================================
+     CRUD FORM MODAL DIALOG
+     ========================================== -->
+<div id="crud-modal" class="modal-overlay">
+    <div class="modal-box glass-card" style="background:var(--bg-card-raw);">
+        <div class="modal-title-bar">
+            <h3 id="modal-title">Edit Record</h3>
+            <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <form id="crud-form">
+            <input type="hidden" id="modal-scope">
+            <input type="hidden" id="modal-action">
+            <input type="hidden" id="modal-record-id">
+
+            <div id="modal-form-fields" style="display:flex; flex-direction:column; gap:1rem; max-height:360px; overflow-y:auto; padding-right:5px; margin-bottom:1.5rem;"></div>
+            
+            <button type="submit" class="submit-btn" id="modal-submit-btn">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<!-- Script Binding -->
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

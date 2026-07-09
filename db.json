@@ -1,0 +1,73 @@
+{
+    "hotels": [],
+    "rooms": [
+        {
+            "room_id": 202,
+            "hotel_name": "Grand Palace",
+            "room_number": 302,
+            "room_type": "Deluxe",
+            "price": 3500.0,
+            "capacity": 2,
+            "status": "Booked"
+        },
+        {
+            "room_id": 204,
+            "hotel_name": "Grand Palace",
+            "room_number": 302,
+            "room_type": "Deluxe",
+            "price": 3500.0,
+            "capacity": 2,
+            "status": "Available"
+        },
+        {
+            "room_id": 206,
+            "hotel_name": "Grand Palace",
+            "room_number": 302,
+            "room_type": "Deluxe",
+            "price": 3500.0,
+            "capacity": 2,
+            "status": "Available"
+        }
+    ],
+    "customers": [],
+    "bookings": [
+        {
+            "booking_id": 9002,
+            "customer_name": "Amit Kumar",
+            "hotel_name": "Grand Palace",
+            "room_number": 302,
+            "check_in": "2026-08-01",
+            "check_out": "2026-08-03",
+            "total_amount": 7000.0,
+            "booking_status": "Confirmed"
+        },
+        {
+            "booking_id": 9004,
+            "customer_name": "Amit Kumar",
+            "hotel_name": "Grand Palace",
+            "room_number": 302,
+            "check_in": "2026-08-01",
+            "check_out": "2026-08-03",
+            "total_amount": 7000.0,
+            "booking_status": "Confirmed"
+        },
+        {
+            "booking_id": 9006,
+            "customer_name": "Amit Kumar",
+            "hotel_name": "Grand Palace",
+            "room_number": 302,
+            "check_in": "2026-08-01",
+            "check_out": "2026-08-03",
+            "total_amount": 7000.0,
+            "booking_status": "Confirmed"
+        }
+    ],
+    "payments": [],
+    "counters": {
+        "hotel_id": 103,
+        "room_id": 206,
+        "customer_id": 503,
+        "booking_id": 9006,
+        "payment_id": 7003
+    }
+}
